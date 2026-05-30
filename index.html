@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Felicia - A la Recherche de Mimi</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Fredoka:wght@300;400;600&display=swap');
+
+:root {
+  --ink:        #1a1025;
+  --ink-light:  #2d1f3d;
+  --parchment:  #f5ecd7;
+  --warm-dark:  #e8d5b0;
+  --accent:     #9b59b6;
+  --accent2:    #e67e22;
+  --gold:       #d4a017;
+  --gold-light: #f0c040;
+  --muted:      #6b5a7e;
+  --card-bg:    rgba(245,236,215,0.96);
+  --shadow:     rgba(26,16,37,0.35);
+  --danger:     #c0392b;
+  --safe:       #27ae60;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Crimson Pro', serif;
+  background: var(--ink);
+  color: var(--parchment);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Starfield background */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 20%, #2d1f3d88 0%, transparent 55%),
+    radial-gradient(ellipse 60% 40% at 85% 80%, #1a102566 0%, transparent 50%),
+    radial-gradient(ellipse 40% 60% at 50% 50%, #3d2a5522 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* Particle canvas */
+#particle-canvas {
+  position: fixed; inset: 0; z-index: 1;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+/* ── HEADER ── */
+#header {
+  position: relative; z-index: 10;
+  text-align: center;
+  padding: 1.4rem 1rem 0.8rem;
+  background: linear-gradient(180deg, #0d0817 0%, #1a1025 60%, transparent 100%);
+  border-bottom: 1px solid rgba(212,160,23,0.3);
+}
+
+#header h1 {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1rem, 3.8vw, 1.6rem);
+  color: var(--gold-light);
+  text-shadow: 0 0 20px rgba(212,160,23,0.5), 0 2px 4px rgba(0,0,0,0.5);
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+}
+
+#header p {
+  font-family: 'Fredoka', sans-serif;
+  font-size: clamp(0.78rem, 2.2vw, 0.92rem);
+  color: rgba(245,236,215,0.6);
+  margin-top: 0.3rem;
+  letter-spacing: 0.1em;
+}
+
+/* Progress */
+#progress-wrap {
+  height: 3px;
+  background: rgba(255,255,255,0.08);
+  margin-top: 0.8rem;
+}
+#progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--gold) 100%);
+  width: 0%;
+  transition: width 0.8s ease;
+  box-shadow: 0 0 8px var(--gold);
+}
+
+/* ── MAIN ── */
+#app {
+  position: relative; z-index: 5;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 1.2rem 1rem 5rem;
+}
+
+/* ── SCENE CARD ── */
+#scene-card {
+  background: var(--card-bg);
+  color: var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 12px 50px var(--shadow), 0 1px 0 rgba(255,255,255,0.6) inset;
+  padding: 2rem 1.8rem 1.8rem;
+  border: 1px solid rgba(212,160,23,0.4);
+  position: relative;
+  overflow: hidden;
+}
+
+#scene-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--gold), var(--accent2), var(--gold), var(--accent));
+  background-size: 300% 100%;
+  animation: shimmer 4s linear infinite;
+}
+@keyframes shimmer { 0%{background-position:0%} 100%{background-position:300%} }
+
+/* Texture overlay on card */
+#scene-card::after {
+  content: '';
+  position: absolute; inset: 0; z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c8a96e' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  pointer-events: none;
+  border-radius: 18px;
+}
+
+/* ── CHAPTER LABEL ── */
+#chapter-label {
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  color: var(--accent);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 0.6rem;
+  position: relative; z-index: 1;
+}
+#chapter-label::after {
+  content: '';
+  flex: 1; height: 1px;
+  background: linear-gradient(90deg, rgba(155,89,182,0.5) 0%, transparent 100%);
+}
+
+/* ── ILLUSTRATION ── */
+#scene-illustration {
+  font-size: clamp(2.8rem, 11vw, 4.5rem);
+  text-align: center;
+  margin-bottom: 1.2rem;
+  line-height: 1;
+  position: relative; z-index: 1;
+  animation: float 5s ease-in-out infinite;
+  filter: drop-shadow(0 4px 12px rgba(155,89,182,0.3));
+}
+@keyframes float {
+  0%,100%{transform:translateY(0) rotate(-1deg)}
+  50%{transform:translateY(-10px) rotate(1deg)}
+}
+
+/* ── STORY TEXT ── */
+#story-text {
+  font-size: clamp(1rem, 2.8vw, 1.15rem);
+  line-height: 1.82;
+  color: var(--ink);
+  font-weight: 300;
+  min-height: 100px;
+  position: relative; z-index: 1;
+}
+#story-text em { font-style: italic; color: var(--accent); font-weight: 400; }
+#story-text strong { font-weight: 600; color: var(--ink-light); }
+#story-text .highlight { color: var(--accent2); font-weight: 600; }
+#story-text .whisper {
+  font-style: italic;
+  color: var(--muted);
+  font-size: 0.95em;
+  display: block;
+  margin-top: 0.4rem;
+  padding-left: 1rem;
+  border-left: 2px solid rgba(155,89,182,0.3);
+}
+
+/* ── FADE ANIMATION ── */
+.fade-in {
+  animation: fadeInUp 0.5s ease forwards;
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── CHOICES ── */
+#choices {
+  margin-top: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.choice-btn {
+  font-family: 'Fredoka', sans-serif;
+  font-size: clamp(0.92rem, 2.4vw, 1rem);
+  font-weight: 400;
+  padding: 1rem 1.3rem;
+  border-radius: 14px;
+  border: 1.5px solid rgba(155,89,182,0.25);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.22s cubic-bezier(.25,.8,.25,1);
+  background: linear-gradient(135deg, rgba(26,16,37,0.05) 0%, rgba(245,236,215,0.8) 100%);
+  color: var(--ink);
+  box-shadow: 0 3px 14px rgba(26,16,37,0.1), 0 1px 0 rgba(255,255,255,0.7) inset;
+  position: relative;
+  overflow: hidden;
+  animation: fadeInUp 0.4s ease forwards;
+  opacity: 0;
+  line-height: 1.4;
+}
+.choice-btn:nth-child(1) { animation-delay: 0.1s; }
+.choice-btn:nth-child(2) { animation-delay: 0.22s; }
+.choice-btn:nth-child(3) { animation-delay: 0.34s; }
+.choice-btn:nth-child(4) { animation-delay: 0.46s; }
+
+.choice-btn::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--gold) 100%);
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+.choice-btn:hover, .choice-btn:active {
+  transform: translateY(-2px) scale(1.01);
+  border-color: var(--accent);
+  box-shadow: 0 8px 24px rgba(155,89,182,0.25);
+  color: var(--ink);
+}
+.choice-btn:hover::before { opacity: 0.08; }
+.choice-btn:active { transform: translateY(0) scale(0.99); }
+.choice-btn span { position: relative; z-index: 1; }
+
+.choice-num {
+  display: inline-flex;
+  align-items: center; justify-content: center;
+  width: 1.6em; height: 1.6em;
+  background: var(--accent);
+  color: white;
+  border-radius: 50%;
+  font-size: 0.8em;
+  margin-right: 0.7rem;
+  flex-shrink: 0;
+  font-family: 'Cinzel', serif;
+  font-weight: 600;
+}
+
+.choice-btn.risky { border-color: rgba(192,57,43,0.4); }
+.choice-btn.risky .choice-num { background: var(--danger); }
+.choice-btn.risky:hover { border-color: var(--danger); box-shadow: 0 8px 24px rgba(192,57,43,0.2); }
+
+.choice-btn.wise { border-color: rgba(39,174,96,0.4); }
+.choice-btn.wise .choice-num { background: var(--safe); }
+
+/* ── SPECIAL BUTTONS ── */
+.btn-go-back {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.9rem;
+  padding: 0.65rem 1.2rem;
+  border-radius: 10px;
+  border: 1.5px solid rgba(155,89,182,0.5);
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 0.5rem;
+  display: block;
+  width: 100%;
+}
+.btn-go-back:hover { background: var(--accent); color: white; }
+
+#btn-restart {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1rem;
+  padding: 0.85rem 2rem;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(135deg, var(--accent), var(--gold));
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 4px 18px var(--shadow);
+  transition: all 0.22s;
+  margin-top: 0.6rem;
+}
+#btn-restart:hover { transform: scale(1.04); }
+
+/* ── GAME OVER BANNER ── */
+.go-banner {
+  text-align: center;
+  padding: 1.3rem;
+  background: linear-gradient(135deg, rgba(192,57,43,0.12), rgba(230,126,34,0.12));
+  border-radius: 14px;
+  margin-bottom: 1.4rem;
+  border: 1.5px dashed rgba(192,57,43,0.5);
+}
+.go-banner h2 {
+  font-family: 'Cinzel', serif;
+  font-size: 1.2rem;
+  color: var(--danger);
+  margin-bottom: 0.4rem;
+}
+.go-banner p { font-size: 0.9rem; color: var(--muted); font-style: italic; }
+
+/* ── ENDING BANNERS ── */
+.end-banner {
+  text-align: center;
+  padding: 1.5rem;
+  border-radius: 16px;
+  margin-bottom: 1.5rem;
+}
+.end-good { background: linear-gradient(135deg, rgba(39,174,96,0.12), rgba(212,160,23,0.12)); border: 1.5px solid rgba(39,174,96,0.5); }
+.end-bad  { background: linear-gradient(135deg, rgba(192,57,43,0.12), rgba(155,89,182,0.12)); border: 1.5px solid rgba(192,57,43,0.5); }
+.end-perfect { background: linear-gradient(135deg, rgba(212,160,23,0.15), rgba(155,89,182,0.15)); border: 1.5px solid var(--gold); }
+.end-banner h2 {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1.1rem, 3.5vw, 1.5rem);
+  margin-bottom: 0.5rem;
+}
+.end-good h2 { color: var(--safe); }
+.end-bad  h2 { color: var(--danger); }
+.end-perfect h2 { color: var(--gold); text-shadow: 0 0 12px rgba(212,160,23,0.4); }
+.end-sub { font-size: 0.88rem; color: var(--muted); font-style: italic; margin-bottom: 0.8rem; }
+
+/* ── STATS ── */
+#stats-bar {
+  display: flex;
+  justify-content: center;
+  gap: 1.2rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+  padding: 0.7rem 1rem;
+  background: rgba(245,236,215,0.06);
+  border: 1px solid rgba(212,160,23,0.2);
+  border-radius: 12px;
+}
+.stat {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.85rem;
+  color: rgba(245,236,215,0.7);
+  display: flex; align-items: center; gap: 0.3rem;
+}
+.stat-val { color: var(--gold-light); font-weight: 600; }
+
+/* ── TRANSITION ── */
+#overlay {
+  position: fixed; inset: 0; z-index: 900;
+  background: radial-gradient(circle, var(--accent) 0%, var(--ink) 100%);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.35s;
+}
+#overlay.flash { opacity: 0.4; }
+
+/* ── SCROLL ── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--ink); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+@media (max-width: 480px) {
+  #scene-card { padding: 1.5rem 1.1rem 1.3rem; }
+  #choices { gap: 0.55rem; }
+  .choice-btn { padding: 0.9rem 1rem; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+<div id="overlay"></div>
+
+<header id="header">
+  <h1>&#128584; &Agrave; la Recherche de Mimi &#128584;</h1>
+  <p>&#10024; Une aventure de F&eacute;licia &mdash; Livre dont vous &ecirc;tes l&apos;h&eacute;ro&iuml;ne &#10024;</p>
+  <div id="progress-wrap"><div id="progress-bar"></div></div>
+</header>
+
+<main id="app">
+  <div id="scene-card">
+    <div id="chapter-label"><span id="chapter-name">Prologue</span></div>
+    <div id="scene-illustration">&#128584;</div>
+    <div id="story-text"></div>
+    <div id="choices"></div>
+  </div>
+  <div id="stats-bar">
+    <div class="stat">&#10084; Courage : <span class="stat-val" id="s-courage">3</span></div>
+    <div class="stat">&#128161; Intuition : <span class="stat-val" id="s-intuition">3</span></div>
+    <div class="stat">&#128149; Lien avec Mimi : <span class="stat-val" id="s-lien">3</span></div>
+    <div class="stat">&#128269; Indices : <span class="stat-val" id="s-indices">0</span></div>
+  </div>
+</main>
+
+<script>
+"use strict";
+
+var state = {
+  scene: "intro",
+  prev: "intro",
+  stats: { courage: 3, intuition: 3, lien: 3, indices: 0 },
+  history: [],
+  particles: [],
+  particleRunning: false
+};
+
+// ─────────────────────────────────────────────────────────
+//  SCENES
+// ─────────────────────────────────────────────────────────
+var S = {
+
+  // ══════════════════════════════════════
+  //  CHAPITRE 1 – LA DISPARITION
+  // ══════════════════════════════════════
+  intro: {
+    ch: "Chapitre 1 \u2013 La Disparition",
+    emoji: "\uD83D\uDECF\uFE0F",
+    text: "L'odeur du caf\u00e9 chaud te r\u00e9veille avant m\u00eame que l'alarme sonne.<br><br>Tu es <strong>F\u00e9licia</strong> &mdash; pas le genre de personne qui panique facilement. Tu traverses les temp\u00eates avec le calme des biblioth\u00e9caires chevronnés. Justement : les chats.<br><br><strong>Mimi.</strong><br><br>Tu tends le bras vers le bord du lit, l\u00e0 o\u00f9 la petite boule de fourrure rousse dort habituellement en ronronnant comme un moteur de tondeuse bien huil\u00e9e.<br><br>Tes doigts ne rencontrent que le tissu froid de la couette. <em>Vide.</em><br><br>Tu te l\u00e8ves. Tu traverses l'appartement en appelant doucement. La cuisine &mdash; vide. Le canap\u00e9 &mdash; vide. Derri\u00e8re le rideau de douche, son refuge habituel pendant les orages &mdash; vide.\u00a0Son bol de croquettes est plein. Sa couverture pr\u00e9f\u00e9r\u00e9e, celle au motif de poissons, est toujours l\u00e0.\u00a0<span class='whisper'>Mimi ne part jamais sans sa couverture.</span><br><br>Le coeur serr\u00e9, tu remarques trois choses :<br><br>&bull; La fen\u00eatre du salon est entrouverte &mdash; celle que tu ne laisses jamais ouverte.<br>&bull; Sur le paillasson, une <strong>petite empreinte de patte dans de la terre</strong> qui va vers la porte, pas vers l'int\u00e9rieur.<br>&bull; Une <strong>note gliss\u00e9e sous la porte</strong>, comme si quelqu'un l'avait d\u00e9pos\u00e9e cette nuit.",
+    choices: [
+      { t: "Lire la note imm\u00e9diatement.", next: "lire_note", sc: { intuition: 1 } },
+      { t: "Inspecter la fen\u00eatre entrouverte d'abord.", next: "fenetre", sc: { courage: 1 } },
+      { t: "Appeler Mimi depuis le balcon au cas o\u00f9 elle serait dehors.", next: "balcon", sc: { lien: 1 } },
+      { t: "[Risqu\u00e9] Sortir en urgence dans le couloir pour chercher des t\u00e9moins.", next: "couloir_urgence", sc: { courage: 1 }, risky: true }
+    ]
+  },
+
+  lire_note: {
+    ch: "Chapitre 1 \u2013 La Disparition",
+    emoji: "\uD83D\uDCDC",
+    text: "Tu ramasses l'enveloppe. Elle est beige, non cachet\u00e9e, avec ton pr\u00e9nom \u00e9crit dessus dans une \u00e9criture que tu ne reconnais pas &mdash; anguleuse, pr\u00e9cipit\u00e9e, comme quelqu'un qui \u00e9crit vite ou qui a peur.<br><br>Tu l'ouvres. \u00c0 l'int\u00e9rieur, une seule ligne :<br><br><em>&laquo;&nbsp;Elle est en s\u00e9curit\u00e9. Pour l'instant. Si tu veux la revoir, viens seule au March\u00e9 couvert ce soir \u00e0 22h. Parle \u00e0 personne.&nbsp;&raquo;</em><br><br>Ton coeur s'emballe. Les mains tremblent l\u00e9g\u00e8rement. Tu relis la note deux, trois fois.<br><br><span class='whisper'>Quelqu'un a pris Mimi. D\u00e9lib\u00e9r\u00e9ment. Et sait o\u00f9 tu habites.</span><br><br>Tu regardes l'heure : <strong>9h14 du matin.</strong> Il te reste pr\u00e8s de <strong>13 heures</strong> avant le rendez-vous. Le march\u00e9 couvert est \u00e0 l'autre bout de la ville, et tu n'as aucune id\u00e9e de qui se cache derri\u00e8re tout \u00e7a.",
+    choices: [
+      { t: "Appeler la police imm\u00e9diatement malgr\u00e9 l'avertissement.", next: "appel_police", sc: { courage: 1 }, risky: true },
+      { t: "Inspecter la fen\u00eatre et l'appartement pour trouver des indices.", next: "fenetre", sc: { intuition: 1 } },
+      { t: "Aller voir ta voisine Mme Perrin &mdash; elle est toujours l\u00e0 tr\u00e8s t\u00f4t.", next: "voisine_perrin", sc: { intuition: 1 } },
+      { t: "Analyser l'\u00e9criture de la note pour en apprendre davantage.", next: "analyser_note", sc: { intuition: 1 } }
+    ]
+  },
+
+  fenetre: {
+    ch: "Chapitre 1 \u2013 La Disparition",
+    emoji: "\uD83E\uDE9F",
+    text: "Tu t'approches de la fen\u00eatre du salon. Elle est entrouverte d'une vingtaine de centim\u00e8tres &mdash; juste assez pour qu'un chat puisse passer, ou qu'une main puisse l'ouvrir de l'ext\u00e9rieur si la serrure \u00e9tait forc\u00e9e.<br><br>Tu l'examines de pr\u00e8s. Le bois du cadre pr\u00e9sente de l\u00e9g\u00e8res <strong>\u00e9gratignures</strong>, comme si quelqu'un avait utilis\u00e9 un outil pour d\u00e9bloquer le loquet. Sur le rebord ext\u00e9rieur : <em>des poils roux</em>. Des poils de Mimi, accroch\u00e9s \u00e0 la peinture \u00e9caill\u00e9e.<br><br>Tu te penches dehors. Tu es au <strong>2\u00e8me \u00e9tage</strong>. En dessous, il y a l'\u00e9chelle de secours en colimasson. Quelqu'un a pu monter et descendre par l\u00e0 en pleine nuit, en emportant Mimi dans un sac ou une cage.<br><br><span class='whisper'>Cette intrusion \u00e9tait pr\u00e9par\u00e9e. Pr\u00e9m\u00e9dit\u00e9e.</span><br><br>En te retirant, tu remarques quelque chose coinc\u00e9 dans le joint de la fen\u00eatre : un petit <strong>bout de tissu bleu marine</strong>, d\u00e9chir\u00e9, comme arraché d'une manche ou d'une veste.",
+    choices: [
+      { t: "Garder le tissu comme indice et lire la note sous la porte.", next: "lire_note", sc: { indices: 1 } },
+      { t: "Descendre imm\u00e9diatement v\u00e9rifier l'\u00e9chelle de secours.", next: "echelle_secours", sc: { courage: 1, indices: 1 } },
+      { t: "Photographier tout et appeler la police.", next: "appel_police", sc: { courage: 1 }, risky: true }
+    ]
+  },
+
+  balcon: {
+    ch: "Chapitre 1 \u2013 La Disparition",
+    emoji: "\uD83C\uDF05",
+    text: "Tu pousses la porte du balcon. L'air du matin est frais, presque immobile. Le quartier sommeille encore &mdash; quelques commer\u00e7ants sortent leurs livraisons, un chien promene son propri\u00e9taire loin en bas.<br><br>Tu appelles :<br><br><em>&laquo;&nbsp;Mimi ? Mimi, ma chatte ?&nbsp;&raquo;</em><br><br>Silence. Puis, venant de la ruelle \u00e0 gauche de l'immeuble, un <strong>m\u00e9ou \u00e9touff\u00e9</strong>. Bref. D\u00e9sespér\u00e9.<br><br>Ton sang se glace.<br><br>Tu te penches. Tu ne vois rien dans la ruelle sombre. Mais tu l'as entendue &mdash; tu reconnais sa voix entre mille, ce petit mi\u00e9lement haut perch\u00e9 qu'elle pousse seulement quand elle est <em>enferm\u00e9e quelque part</em>.<br><br>Le son a dur\u00e9 une seconde, puis s'est tu. Comme si on l'avait fait taire.<br><br><span class='whisper'>Elle est proche. Ou elle \u00e9tait proche. Tr\u00e8s r\u00e9cemment.</span>",
+    choices: [
+      { t: "Descendre en courant dans la ruelle imm\u00e9diatement.", next: "ruelle_urgence", sc: { courage: 1, lien: 1 }, risky: true },
+      { t: "Rester calm\u00e9e, observer la ruelle depuis le balcon encore une minute.", next: "observer_ruelle", sc: { intuition: 1 } },
+      { t: "Prendre ce que tu as et lire d'abord la note sous la porte.", next: "lire_note", sc: { intuition: 1 } }
+    ]
+  },
+
+  couloir_urgence: {
+    ch: "Chapitre 1 \u2013 La Disparition",
+    emoji: "\uD83D\uDEAA",
+    text: "Tu te ru\u00e9s dans le couloir en pyjama, les cheveux encore d\u00e9faits. Le couloir est d\u00e9sert &mdash; il est \u00e0 peine 9h. Tes pas r\u00e9sonnent sur le carrelage froid.<br><br>Tu frappes \u00e0 la porte du voisin du dessus, M. Karim. Rien. Tu redescends d'un \u00e9tage. Porte de Mme Perrin &mdash; elle r\u00e9pond imm\u00e9diatement, fichu rose sur la t\u00eate, l'air d'une femme qui ne dort jamais vraiment.<br><br><strong>Mme Perrin :</strong> <em>&laquo;&nbsp;F\u00e9licia ? Il y a eu du bruit cette nuit, tu sais. Vers 3h du matin. Comme quelqu'un qui grattait. Et j'ai entendu un chat. Un seul mi\u00e9lement, et puis plus rien. J'ai cru que je r\u00eavais.&nbsp;&raquo;</em><br><br>Elle marque une pause et ajoute, plus bas :<br><br><em>&laquo;&nbsp;J'ai aussi vu une camionnette bleue gare devant l'immeuble. Elle \u00e9tait encore l\u00e0 quand je me suis lev\u00e9e \u00e0 5h. Et partie \u00e0 6h.&nbsp;&raquo;</em><br><br><span class='whisper'>Une camionnette bleue. 3h du matin. Un seul mi\u00e9lement.</span>",
+    choices: [
+      { t: "Demander \u00e0 Mme Perrin si elle se souvient d'autres d\u00e9tails sur la camionnette.", next: "voisine_details", sc: { intuition: 1, indices: 1 } },
+      { t: "Retourner dans l'appartement lire la note sous la porte.", next: "lire_note", sc: { intuition: 1 } },
+      { t: "Aller imm\u00e9diatement chercher la camionnette dans le quartier.", next: "chercher_camionnette", sc: { courage: 1 }, risky: true }
+    ]
+  },
+
+  // ── Branches Chapitre 1 ──────────────────────────────
+
+  appel_police: {
+    ch: "Chapitre 1 \u2013 Le Dilemme",
+    emoji: "\uD83D\uDCDE",
+    text: "Tu composes le 17. La standardiste t'annonce qu'un agent rappellera dans la journ\u00e9e pour une <em>&laquo;&nbsp;disparition d'animal de compagnie&nbsp;&raquo;</em>. Elle a l'air de sourire l\u00e9g\u00e8rement. Tu raccroches la gorge serr\u00e9e.<br><br>Quelques secondes plus tard, ton t\u00e9l\u00e9phone vibre. Num\u00e9ro masqu\u00e9.<br><br><em>&laquo;&nbsp;On t'avait dit de venir seule. On t'avait dit de ne parler \u00e0 personne. On surveille. Tu as encore une chance. Marche \u00e0 suivre : d\u00e9commande la police. March\u00e9 couvert. 22h. Seule.&nbsp;&raquo;</em><br><br>La ligne coupe. Ton coeur bat fort dans ta poitrine. <em>Ils te surveillent.</em> Ou c'est ce qu'ils veulent te faire croire.<br><br><span class='whisper'>Difficile de savoir si c'est un bluff. Difficile de prendre ce risque avec Mimi.</span>",
+    choices: [
+      { t: "Ob\u00e9ir &mdash; rappeler la police pour annuler et agir seule.", next: "agir_seule_ch1", sc: { lien: 1 } },
+      { t: "Garder la police dans la boucle discr\u00e8tement, mais continuer \u00e0 chercher.", next: "double_jeu", sc: { intuition: 1, courage: 1 } },
+      { t: "Ignorer la menace et tout dire \u00e0 la police maintenant.", next: "go_police_full", sc: { courage: 2 }, risky: true }
+    ]
+  },
+
+  analyser_note: {
+    ch: "Chapitre 1 \u2013 L'Analyse",
+    emoji: "\uD83D\uDD0D",
+    text: "Tu poses la note sur la table bien \u00e9clair\u00e9e et l'examines attentivement.<br><br>&bull; <strong>L'\u00e9criture</strong> : anguleuse, lettres hach\u00e9es, pression forte sur le papier &mdash; quelqu'un de stressu00e9 ou d'habitu\u00e9 \u00e0 \u00e9crire vite. Probablement un homme, mais pas une certitude.<br>&bull; <strong>Le papier</strong> : de qualit\u00e9 standard, mais en haut \u00e0 gauche un <em>motif gaufr\u00e9</em> quasi invisible &mdash; deux lettres entrelac\u00e9es que tu reconnais : <strong>VC</strong>. Les initiales de la <strong>V\u00e9t\u00e9rinaire Centrale</strong>, la clinique au bout de ta rue.<br>&bull; <strong>L'encre</strong> : verte. Inhabituelle. Sp\u00e9cifique.<br><br><span class='whisper'>Le papier provient probablement de la clinique v\u00e9t\u00e9rinaire. Quelqu'un de l\u00e0-bas est impliqu\u00e9. Ou quelqu'un a vol\u00e9 leur papier.</span>",
+    choices: [
+      { t: "Aller imm\u00e9diatement \u00e0 la clinique v\u00e9t\u00e9rinaire poser des questions.", next: "clinique_veto", sc: { intuition: 1, indices: 1 } },
+      { t: "Garder cette information et d'abord inspecter la fen\u00eatre.", next: "fenetre", sc: { indices: 1 } },
+      { t: "Appeler la clinique v\u00e9t\u00e9rinaire depuis chez toi pour ne pas montrer ta main.", next: "appel_clinique", sc: { intuition: 1 } }
+    ]
+  },
+
+  voisine_perrin: {
+    ch: "Chapitre 1 \u2013 La T\u00e9moin",
+    emoji: "\uD83D\uDC9C",
+    text: "Mme Perrin ouvre avant m\u00eame que tu finisses de frapper. Elle a l'air de t'avoir attendue &mdash; fichu rose, caf\u00e9 \u00e0 la main, yeux vifs.<br><br><em>&laquo;&nbsp;Je savais que tu allais venir. J'ai entendu quelque chose cette nuit. Vers 3h. Un grattement, un seul mi\u00e9lement, et puis une camionnette qui part. Bleu marine. Sans marquage.&nbsp;&raquo;</em><br><br>Elle baisse la voix :<br><br><em>&laquo;&nbsp;Et autre chose. Hier apr\u00e8s-midi, un homme \u00e9tait devant ton immeuble. Il regardait tes fen\u00eatres. Grand, manteau sombre, il avait une petite cage dans la main. Une cage vide. Je l'ai trouv\u00e9 bizarre mais j'ai pas os\u00e9 dire quoi.&nbsp;&raquo;</em><br><br><span class='whisper'>Un homme avec une cage vide, la veille. Ce n'\u00e9tait pas un acte impulsif.</span>",
+    choices: [
+      { t: "Demander \u00e0 Mme Perrin si elle peut d\u00e9crire l'homme plus pr\u00e9cis\u00e9ment.", next: "voisine_details", sc: { intuition: 1, indices: 1 } },
+      { t: "Prendre cong\u00e9 et aller imm\u00e9diatement \u00e0 la clinique v\u00e9t\u00e9rinaire.", next: "clinique_veto", sc: { courage: 1 } },
+      { t: "Lui montrer la note et lui demander si elle reconnait l'\u00e9criture.", next: "note_perrin", sc: { intuition: 1 } }
+    ]
+  },
+
+  voisine_details: {
+    ch: "Chapitre 1 \u2013 Le Portrait",
+    emoji: "\uD83D\uDC68",
+    text: "Mme Perrin ferme les yeux, concentr\u00e9e, la tasse de caf\u00e9 serr\u00e9e entre ses deux mains.<br><br><em>&laquo;&nbsp;Grand &mdash; 1m85 peut-\u00eetre. La cinquantaine. Des cheveux gris coup\u00e9s courts. Et une veste de travail bleu marine, comme les techniciens. Il avait aussi un badge autour du cou, mais je n'ai pas pu lire ce qui \u00e9tait \u00e9crit dessus.&nbsp;&raquo;</em><br><br>Elle rouvre les yeux :<br><br><em>&laquo;&nbsp;Une chose encore. Il parlait dans un t\u00e9l\u00e9phone. J'ai entendu un mot, un seul : <strong>&laquo;&nbsp;ORPHEE&nbsp;&raquo;</strong>. Comme le mythe grec. \u00c7a m'a marqu\u00e9e parce que mon mari s'appelait Ren\u00e9 et il adorait les mythes grecs.&nbsp;&raquo;</em><br><br><span class='whisper'>ORPH\u00c9E. Un code ? Un lieu ? Un nom ?</span>",
+    choices: [
+      { t: "Aller \u00e0 la clinique v\u00e9t\u00e9rinaire avec ces informations.", next: "clinique_veto", sc: { indices: 1, intuition: 1 } },
+      { t: "Chercher &laquo;&nbsp;ORPHEE&nbsp;&raquo; et le quartier sur internet d'abord.", next: "recherche_orphee", sc: { intuition: 1, indices: 1 } },
+      { t: "Aller directement au March\u00e9 couvert examiner les lieux \u00e0 l'avance.", next: "marche_couvert_jour", sc: { courage: 1 } }
+    ]
+  },
+
+  note_perrin: {
+    ch: "Chapitre 1 \u2013 Le Papier Parlant",
+    emoji: "\uD83D\uDCDC",
+    text: "Tu tends la note \u00e0 Mme Perrin. Elle chausse ses lunettes, lit, relit. Son visage change.<br><br><em>&laquo;&nbsp;Cette \u00e9criture&hellip; et ce papier. Tu vois ce petit motif en haut ? C'est le papier \u00e0 en-t\u00eate de la <strong>V\u00e9t\u00e9rinaire Centrale</strong>. J'y emmene mon Biscuit r\u00e9guli\u00e8rement, je reconnais leur papier.&nbsp;&raquo;</em><br><br>Elle te rend la note avec une expression grave :<br><br><em>&laquo;&nbsp;Et l'homme que j'ai vu hier apr\u00e8s-midi &mdash; il avait une veste bleu marine avec un badge. Ce sont les tenues des techniciens v\u00e9t\u00e9rinaires.&nbsp;&raquo;</em><br><br><span class='whisper'>La clinique. L'homme. Le papier. Les fils se connectent.</span>",
+    choices: [
+      { t: "Aller imm\u00e9diatement \u00e0 la clinique v\u00e9t\u00e9rinaire.", next: "clinique_veto", sc: { indices: 1, intuition: 1 } },
+      { t: "Appeler la clinique discr\u00e8tement avant d'y aller.", next: "appel_clinique", sc: { intuition: 1 } }
+    ]
+  },
+
+  observer_ruelle: {
+    ch: "Chapitre 1 \u2013 L'Observation",
+    emoji: "\uD83D\uDD2D",
+    text: "Tu retiens ta respiration et tu attends, les yeux fix\u00e9s sur la ruelle sombre en dessous.<br><br>Trente secondes. Une minute.<br><br>Et tu le vois : une ombre qui se d\u00e9place pr\u00e8s des poubelles. Quelqu'un &mdash; une silhouette grande, veste sombre &mdash; qui marche rapidement vers le bout de la ruelle. Dans ses bras, ou dans un sac de transport, quelque chose qui <em>bouge</em>.<br><br>Tu entends une deuxi\u00e8me fois &mdash; infime, \u00e9touff\u00e9 &mdash; un son que tu connais par coeur.<br><br><strong>Mimi.</strong><br><br>La silhouette tourne le coin. Elle disparait.<br><br><span class='whisper'>Tu as 30 secondes pour d\u00e9cider. Apr\u00e8s, la piste sera froide.</span>",
+    choices: [
+      { t: "[URGENT] Descendre en courant maintenant, tu peux la rattraper !", next: "ruelle_urgence", sc: { courage: 2, lien: 1 }, risky: true },
+      { t: "Prendre en photo la ruelle et noter l'heure exacte, puis chercher des indices.", next: "ruelle_indices", sc: { intuition: 1, indices: 1 } },
+      { t: "Rentrer lire la note &mdash; la course-poursuite est perdue, il faut r\u00e9fl\u00e9chir.", next: "lire_note", sc: { intuition: 1 } }
+    ]
+  },
+
+  ruelle_urgence: {
+    ch: "Chapitre 1 \u2013 La Course",
+    emoji: "\uD83C\uDFC3",
+    text: "Tu devales les escaliers quatre \u00e0 quatre, traverses le hall, pousses la porte, tournes dans la ruelle.<br><br>Elle est vide.<br><br>Ton souffle se brise. Tu avances quand m\u00eame. Le bout de la ruelle d\u00e9bouche sur une petite place. Personne. Une <strong>camionnette bleue sans marquage</strong> disparait au tournant, trop loin pour lire la plaque.<br><br>Mais tu n'es pas venue pour rien. Par terre, pr\u00e8s des poubelles, tu trouves :<br><br>&bull; Un <strong>cache-nez gris</strong> peut-\u00eatre perdu dans la pr\u00e9cipitation.<br>&bull; Une <strong>croquette de chat</strong> &mdash; la marque sp\u00e9cifique que Mimi mange. Qu'on lui a donn\u00e9 pour qu'elle reste calme.<br>&bull; Et grav\u00e9 \u00e0 la craie sur le mur, comme un tag rapide : <strong>ORPHEE 22</strong>.<br><br><span class='whisper'>ORPHEE. 22. Le march\u00e9 ce soir, ou autre chose ?</span>",
+    choices: [
+      { t: "Garder le cache-nez et chercher des informations sur ORPHEE.", next: "recherche_orphee", sc: { indices: 2, intuition: 1 } },
+      { t: "Aller \u00e0 la clinique v\u00e9t\u00e9rinaire &mdash; ils connaissent les croquettes de Mimi.", next: "clinique_veto", sc: { indices: 1 } },
+      { t: "Aller imm\u00e9diatement au March\u00e9 couvert sans attendre 22h.", next: "marche_couvert_jour", sc: { courage: 1 } }
+    ]
+  },
+
+  ruelle_indices: {
+    ch: "Chapitre 1 \u2013 La Sc\u00e8ne de Crime",
+    emoji: "\uD83D\uDD26",
+    text: "Tu sors ton t\u00e9l\u00e9phone, tu photographies la ruelle depuis le balcon, tu notes l'heure : <strong>9h22</strong>. Puis tu descends, calm\u00e9e, m\u00e9thodique.<br><br>La ruelle est vide mais elle parle. Tu trouves :<br><br>&bull; Des <strong>traces de pneus frais</strong> dans une fl\u00e8que d'eau pr\u00e8s des poubelles &mdash; pneus larges, probablement une camionnette.<br>&bull; Un <strong>collier rose</strong> d\u00e9chiquet\u00e9 &mdash; pas celui de Mimi, mais d'un autre chat. Quelqu'un collecte des chats.<br>&bull; Sur le mur du fond, un tag \u00e0 la craie : <strong>ORPHEE 22</strong>.<br><br>Tu reviens chez toi avec les photos, le collier et beaucoup de questions.<br><br><span class='whisper'>Mimi n'est peut-\u00eatre pas seule. D'autres chats ont peut-\u00eatre disparu.</span>",
+    choices: [
+      { t: "Chercher sur internet des disparitions r\u00e9centes de chats dans le quartier.", next: "recherche_orphee", sc: { intuition: 1, indices: 2 } },
+      { t: "Aller \u00e0 la clinique v\u00e9t\u00e9rinaire avec le collier.", next: "clinique_veto", sc: { indices: 1, intuition: 1 } }
+    ]
+  },
+
+  echelle_secours: {
+    ch: "Chapitre 1 \u2013 L'Esclade",
+    emoji: "\uD83D\uDD27",
+    text: "Tu enfiles des chaussures et descends \u00e0 l'\u00e9chelle de secours ext\u00e9rieure. Les barreaux en m\u00e9tal sont froids dans tes mains. Tu inspectes chaque \u00e9chelon.<br><br>Au niveau de ta fen\u00eatre : des <strong>\u00e9gratignures fra\u00eeches</strong> sur la rambarde, comme si quelqu'un avait pos\u00e9 quelque chose de m\u00e9tallique &mdash; une cage, peut-\u00eatre. Plus bas, sur le palier du premier \u00e9tage : une petite <strong>torche LED bon march\u00e9</strong>, oubli\u00e9e l\u00e0, encore alim\u00e9ent\u00e9e en batterie.<br><br>Tu la prends. \u00c0 la base de l'\u00e9chelle, dans l'all\u00e9e : les m\u00eames traces de pneus larges dans une fl\u00e8que, et coll\u00e9e sur le mur, une petite \u00e9tiquette imprim\u00e9e : <strong>PROJET ORPH\u00c9E &mdash; SOCI\u00c9T\u00c9 ZEN-AN</strong>.<br><br><span class='whisper'>Un projet. Une soci\u00e9t\u00e9. Ce n'est pas le geste d'un seul individu.</span>",
+    choices: [
+      { t: "Chercher la Soci\u00e9t\u00e9 ZEN-AN sur internet imm\u00e9diatement.", next: "recherche_orphee", sc: { indices: 2, intuition: 1 } },
+      { t: "Aller \u00e0 la clinique v\u00e9t\u00e9rinaire avec la torche et l'\u00e9tiquette.", next: "clinique_veto", sc: { indices: 2 } }
+    ]
+  },
+
+  chercher_camionnette: {
+    ch: "Chapitre 1 \u2013 La Traque",
+    emoji: "\uD83D\uDE90",
+    text: "Tu files dans la rue, encore en pyjama, et parcours le quartier au pas de course. La camionnette bleue a dispar. Apr\u00e8s vingt minutes d'aller-retours, tu commences \u00e0 te d\u00e9courager.<br><br>Mais un gardien de parking te h\u00e8le depuis sa gu\u00e9rite :<br><br><em>&laquo;&nbsp;Vous cherchez la camionnette bleue ? Elle s'est gar\u00e9e ici il y a une heure, mais le conducteur est reparti \u00e0 pied avec un grand sac de transport. Il est all\u00e9 vers la clinique v\u00e9t\u00e9rinaire au bout de la rue.&nbsp;&raquo;</em><br><br>Il ajoute :<br><br><em>&laquo;&nbsp;La plaque ? La voil\u00e0.&nbsp;&raquo;</em><br><br>Il te tend un bout de papier. <strong>AA-749-ZN.</strong>",
+    choices: [
+      { t: "Aller imm\u00e9diatement \u00e0 la clinique v\u00e9t\u00e9rinaire.", next: "clinique_veto", sc: { indices: 2, courage: 1 } },
+      { t: "Chercher la plaque et la soci\u00e9t\u00e9 en ligne d'abord.", next: "recherche_orphee", sc: { intuition: 1, indices: 1 } }
+    ]
+  },
+
+  agir_seule_ch1: {
+    ch: "Chapitre 1 \u2013 La D\u00e9cision",
+    emoji: "\uD83E\uDD1F",
+    text: "Tu rappelles la police, tu donnes une fausse raison pour annuler. L'agent a l'air agac\u00e9. Tu raccroches et tu restes l\u00e0, debout dans ta cuisine, les mains sur le comptoir.<br><br><em>Seule. D'accord. Mais seule ne veut pas dire sans ressources.</em><br><br>Tu regardes autour de toi. Tu penses \u00e0 Mimi, \u00e0 son ronron, \u00e0 la mani\u00e8re dont elle pose sa t\u00eate sur ta cheville quand tu travailles tard le soir.<br><br>Tu serres les dents. <strong>Tu vas la retrouver.</strong>",
+    choices: [
+      { t: "Commencer par inspecter l'appartement et trouver des indices.", next: "fenetre", sc: { courage: 1, lien: 1 } },
+      { t: "Aller voir Mme Perrin avant qu'elle sorte faire ses courses.", next: "voisine_perrin", sc: { intuition: 1 } }
+    ]
+  },
+
+  double_jeu: {
+    ch: "Chapitre 1 \u2013 Le Double Jeu",
+    emoji: "\uD83C\uDFAD",
+    text: "Tu appelles l'inspecteur Marchand, celui que tu as rencontr\u00e9 lors d'un vol dans ton immeuble l'an dernier. Pas le 17 &mdash; son num\u00e9ro direct. Il d\u00e9croche \u00e0 la deuxi\u00e8me sonnerie.<br><br>Tu lui expliques tout \u00e0 voix basse. Il \u00e9coute sans t'interrompre. Puis :<br><br><em>&laquo;&nbsp;Je ne peux rien faire officiellement sans d\u00e9p\u00f4t de plainte. Mais officieusement, envoie-moi ce que tu trouves. Et F\u00e9licia &mdash; 22h au march\u00e9 couvert, tu y vas pas seule sans me pr\u00e9venir. Promets-le-moi.&nbsp;&raquo;</em><br><br>Tu as un alli\u00e9. Discret. C'est d\u00e9j\u00e0 quelque chose.",
+    choices: [
+      { t: "Inspecter l'appartement pour trouver des preuves \u00e0 envoyer \u00e0 Marchand.", next: "fenetre", sc: { intuition: 1, indices: 1 } },
+      { t: "Aller \u00e0 la clinique v\u00e9t\u00e9rinaire en premier.", next: "clinique_veto", sc: { courage: 1 } }
+    ]
+  },
+
+  go_police_full: {
+    ch: "Fin Pr\u00e9matur\u00e9e",
+    emoji: "\uD83D\uDEA8",
+    isGO: true,
+    goMsg: "Fin : La voie officielle",
+    goSub: "Tu as tout dit \u00e0 la police. Deux heures plus tard, une voiture de patrouille est pass\u00e9e devant le march\u00e9 couvert. Mimi n'a plus jamais \u00e9t\u00e9 revue. Quelqu'un te surveille vraiment.",
+    prev: "appel_police",
+    text: "Tu d\u00e9cides de tout dire. L'inspecteur arrive dans l'apr\u00e8s-midi. Il prend des notes, inspecte la fen\u00eatre, emporte la note dans un sachet pl\u00e0stique.<br><br>Le soir, deux agents en civil sont post\u00e9s pr\u00e8s du march\u00e9. Pas discr\u00e8tement.<br><br>Le rendez-vous ne se passe pas. Personne ne vient. Un message sur ton t\u00e9l\u00e9phone, \u00e0 22h01 :<br><br><em>&laquo;&nbsp;On avait dit seule.&nbsp;&raquo;</em><br><br><span class='whisper'>Mimi a disparu pour de bon. Tu n'as plus de piste.</span>",
+    choices: []
+  },
+
+  // ══════════════════════════════════════
+  //  CHAPITRE 2 – LA PISTE
+  // ══════════════════════════════════════
+
+  appel_clinique: {
+    ch: "Chapitre 2 \u2013 La Piste",
+    emoji: "\uD83D\uDCF1",
+    text: "Tu appelles la clinique. La receptionniste d\u00e9croche d'une voix enjou\u00e9e. Tu expliques que tu cherches Mimi, ta chatte rousse, qu'elle a peut-\u00eatre \u00e9t\u00e9 amen\u00e9e cette nuit.<br><br>Silence sur la ligne. Trop long.<br><br><em>&laquo;&nbsp;Je&hellip; je vais v\u00e9rifier les admissions de la nuit. Ne quittez pas.&nbsp;&raquo;</em><br><br>Deux minutes de musique d'attente. Puis une voix diff\u00e9rente &mdash; grave, m\u00e2le, qui choisit ses mots :<br><br><em>&laquo;&nbsp;Aucun chat roux admis cette nuit. Appelez la SPA si votre animal est perdu.&nbsp;&raquo;</em><br><br>Il raccroche avant que tu puisses r\u00e9pondre.<br><br><span class='whisper'>La r\u00e9ceptionniste avait l'air de chercher vraiment. L'homme qui a pris le relais, non. Il savait d\u00e9j\u00e0 ce qu'il allait dire.</span>",
+    choices: [
+      { t: "Aller \u00e0 la clinique en personne imm\u00e9diatement.", next: "clinique_veto", sc: { courage: 1, intuition: 1 } },
+      { t: "Chercher qui est ce 'second' \u00e0 la clinique en ligne.", next: "recherche_orphee", sc: { intuition: 1, indices: 1 } }
+    ]
+  },
+
+  recherche_orphee: {
+    ch: "Chapitre 2 \u2013 Le Fil Num\u00e9rique",
+    emoji: "\uD83D\uDCBB",
+    text: "Tu t'installes avec un caf\u00e9 et tu creuses.<br><br>&bull; <strong>&laquo;&nbsp;Projet Orph\u00e9e&nbsp;&raquo;</strong> : Aucun r\u00e9sultat public. Mais dans un forum de d\u00e9fense animale, une discussion vieille de 6 mois : <em>&laquo;&nbsp;Attention ORPHEE recrute des chats de race pour exp\u00e9rimentation, d\u00e9guise \u00e7a en &laquo;&nbsp;refuge&nbsp;&raquo;. Plusieurs disparitions dans le 9\u00e8me.&nbsp;&raquo;</em><br>&bull; <strong>Soci\u00e9t\u00e9 ZEN-AN</strong> : Une startup fond\u00e9e il y a 3 ans. Sp\u00e9cialit\u00e9 : <em>&laquo;&nbsp;bien-\u00eatre animal et recherche comportementale.&nbsp;&raquo;</em> Adresse : <strong>12 rue des Acacias</strong>. \u00c0 500m du March\u00e9 couvert.<br>&bull; Le directeur de ZEN-AN : <strong>Dr. Sylvain Norris</strong>. Photo LinkedIn : la cinquantaine, cheveux gris courts. <em>Le portrait que t'a dress\u00e9 Mme Perrin.</em><br><br><span class='whisper'>ZEN-AN. Dr. Norris. 12 rue des Acacias. Et le March\u00e9 couvert \u00e0 22h. Les pi\u00e8ces du puzzle se mettent en place.</span>",
+    choices: [
+      { t: "Aller rue des Acacias observer les locaux de ZEN-AN.", next: "zenan_locaux", sc: { courage: 1, intuition: 1 } },
+      { t: "Passer d'abord par la clinique pour confirmer le lien avec Norris.", next: "clinique_veto", sc: { intuition: 1 } },
+      { t: "Contacter l'auteure du post du forum &mdash; elle a peut-\u00eatre plus d'infos.", next: "contact_forum", sc: { intuition: 1, indices: 1 } },
+      { t: "[Risqu\u00e9] Aller directement au 12 rue des Acacias frapper \u00e0 la porte.", next: "zenan_confrontation", sc: { courage: 2 }, risky: true }
+    ]
+  },
+
+  clinique_veto: {
+    ch: "Chapitre 2 \u2013 La Clinique",
+    emoji: "\uD83D\uDC3E",
+    text: "La V\u00e9t\u00e9rinaire Centrale sent le d\u00e9sinfectant et le pelage propre. La r\u00e9ceptionniste &mdash; jeune, nattes, l'air \u00e9puis\u00e9e &mdash; leve les yeux quand tu entres.<br><br>Tu lui montres une photo de Mimi. Son expression change. <em>Subtil mais r\u00e9el.</em> Elle la reconnait.<br><br>Avant qu'elle puisse parler, une porte s'ouvre dans le couloir et un homme appara\u00eet &mdash; grand, cheveux gris, veste bleu marine. Le m\u00eame que Mme Perrin a d\u00e9crit. Il vous voit toutes les deux, son regard s'arr\u00eate sur toi une fraction de seconde de trop, et il repart dans le couloir sans un mot.<br><br>La r\u00e9ceptionniste dit tr\u00e8s vite, tr\u00e8s bas :<br><br><em>&laquo;&nbsp;Je m'appelle Lara. Revenez ce soir avant 20h, entrez par la porte de service sur le c\u00f4t\u00e9. Je vous expliquerai tout. Partez maintenant.&nbsp;&raquo;</em>",
+    choices: [
+      { t: "Partir imm\u00e9diatement comme demand\u00e9 et revenir \u00e0 20h.", next: "attente_lara", sc: { intuition: 1, lien: 1 } },
+      { t: "Rester et suivre l'homme dans le couloir.", next: "suivre_norris", sc: { courage: 1 }, risky: true },
+      { t: "Glisser discr\u00e8tement ta carte \u00e0 Lara avec un message &mdash; et partir.", next: "carte_lara", sc: { intuition: 1 } }
+    ]
+  },
+
+  contact_forum: {
+    ch: "Chapitre 2 \u2013 L'Alli\u00e9e du Net",
+    emoji: "\uD83D\uDCE8",
+    text: "Tu envoies un message priv\u00e9 \u00e0 l'auteure du post &mdash; pseudo &laquo;&nbsp;ChatLibre75&nbsp;&raquo;. R\u00e9ponse en moins de dix minutes :<br><br><em>&laquo;&nbsp;Enfin quelqu'un. J'ai perdu mon Tigre il y a 4 mois, Persian roux. Comme le tien probablement. ORPHEE = Projet ORPHE\u0301E = Organisation de Recherche sur le Potentiel H\u00e9donique et Emotionnel en Environnement Artificiel. C'est ZEN-AN. Dr. Norris. Ils pr\u00e9l\u00e8vent des chats &laquo;&nbsp;affectueux&nbsp;&raquo; pour tester des th\u00e9rapies comportementales. L\u00e9galement flou. March\u00e9 couvert = leur lieu d'achat-vente discret. J'ai essay\u00e9 de porter plainte. Insuffisant comme preuves.&nbsp;&raquo;</em><br><br>Puis : <em>&laquo;&nbsp;Je peux vous rejoindre ce soir. Deux, c'est mieux qu'une.&nbsp;&raquo;</em>",
+    choices: [
+      { t: "Accepter l'aide de ChatLibre75 &mdash; deux c'est mieux qu'une.", next: "alliee_forum", sc: { courage: 1, intuition: 1 } },
+      { t: "D\u00e9cliner &mdash; tu ne la connais pas, c'est peut-\u00eatre un pi\u00e8ge.", next: "refus_alliee", sc: { intuition: 1 } },
+      { t: "Aller d'abord \u00e0 la clinique v\u00e9t\u00e9rinaire avant de d\u00e9cider.", next: "clinique_veto", sc: { intuition: 1 } }
+    ]
+  },
+
+  zenan_locaux: {
+    ch: "Chapitre 2 \u2013 La Surveillance",
+    emoji: "\uD83D\uDC40",
+    text: "Le 12 rue des Acacias ressemble \u00e0 n'importe quel local commercial discret : vitres givr\u00e9es, plaque dor\u00e9e, boites aux lettres anonymes. Mais tu restes dans le caf\u00e9 d'en face une heure, les yeux ouverts.<br><br>Ce que tu vois :<br><br>&bull; Deux hommes en veste bleu marine entrent avec des caisses de transport. Vides \u00e0 l'aller. Pas au retour.<br>&bull; Une livraison d'un camion r\u00e9frig\u00e9r\u00e9 &mdash; pas commun pour un cabinet &laquo;&nbsp;comportemental&nbsp;&raquo;.<br>&bull; Et \u00e0 13h pr\u00e9cis, le Dr. Norris sort, parle au t\u00e9l\u00e9phone, regarde dans ta direction &mdash; tu te r\u00e9fugies derri\u00e8re ton menu &mdash; et repart en disant un mot que tu lis sur ses l\u00e8vres : <strong>&laquo;&nbsp;ce soir.&nbsp;&raquo;</strong>",
+    choices: [
+      { t: "Retourner \u00e0 la clinique v\u00e9t\u00e9rinaire pour trouver des confirmations.", next: "clinique_veto", sc: { intuition: 1 } },
+      { t: "Mettre en place un plan pour ce soir au march\u00e9 couvert.", next: "preparation_soir", sc: { courage: 1 } },
+      { t: "Contacter ChatLibre75 &mdash; elle attendait un signe de ta part.", next: "contact_forum", sc: { indices: 1 } }
+    ]
+  },
+
+  zenan_confrontation: {
+    ch: "Chapitre 2 \u2013 Le Bluff",
+    emoji: "\uD83D\uDEAA",
+    text: "Tu sonnes. Une receptionniste froide ouvre. Tu dis que tu as un rendez-vous avec le Dr. Norris &mdash; tu improvises un nom. Elle v\u00e9rifie. Bien s\u00fbr, rien dans l'agenda.<br><br>Mais durant ces trente secondes, une porte du couloir est rest\u00e9e ouverte. Et tu as entendu quelque chose : <strong>des miaulements. Plusieurs. Superpos\u00e9s.</strong><br><br>La r\u00e9ceptionniste reprend :<br><br><em>&laquo;&nbsp;Il doit y avoir une erreur. Veuillez partir.&nbsp;&raquo;</em><br><br>Tu pars. Mais tu sais. <em>Ils sont l\u00e0. Mimi est peut-\u00eatre l\u00e0.</em>",
+    choices: [
+      { t: "Aller \u00e0 la clinique trouver une alli\u00e9e \u00e0 l'int\u00e9rieur.", next: "clinique_veto", sc: { intuition: 1 } },
+      { t: "Pr\u00e9parer ton plan pour infiltrer le march\u00e9 ce soir.", next: "preparation_soir", sc: { courage: 1, indices: 1 } }
+    ]
+  },
+
+  // ══════════════════════════════════════
+  //  CHAPITRE 3 – LE RENDEZ-VOUS
+  // ══════════════════════════════════════
+
+  attente_lara: {
+    ch: "Chapitre 3 \u2013 La Porte de Service",
+    emoji: "\uD83D\uDD13",
+    text: "La journ\u00e9e est longue. Tu remplis les heures d'indices, de recherches, de caf\u00e9 refroidi.<br><br>\u00c0 19h55, tu es dans la ruelle derri\u00e8re la clinique. La porte de service s'ouvre avant que tu frappes.<br><br>Lara t'attrape le poignet et te tire \u00e0 l'int\u00e9rieur. Elle est p\u00e2le.<br><br><em>&laquo;&nbsp;Le Dr. Norris &mdash; notre directeur technique &mdash; c'est lui ORPHEE. Il &laquo;&nbsp;emprunte&nbsp;&raquo; des animaux \u00e0 des clients pour ses exp\u00e9riences. Il les restitue apr\u00e8s. La plupart. Votre chatte est dans ses fichiers. Admise cette nuit \u00e0 3h, sous un faux nom.&nbsp;&raquo;</em><br><br>Elle te donne une cl\u00e9 USB :<br><br><em>&laquo;&nbsp;Tout est l\u00e0-dedans. Fichiers, comptes, destinations. Mais si Norris sait que j'ai fait \u00e7a, je perds mon travail. Et pire peut-\u00eatre.&nbsp;&raquo;</em>",
+    choices: [
+      { t: "Prendre la cl\u00e9 USB et aller directement au march\u00e9 affronter Norris.", next: "marche_confrontation", sc: { courage: 2 } },
+      { t: "Demander \u00e0 Lara o\u00f9 est Mimi exactement et l'y r\u00e9cup\u00e9rer maintenant.", next: "sous_sol_zenan", sc: { courage: 1, lien: 1 } },
+      { t: "Envoyer la cl\u00e9 USB \u00e0 l'inspecteur Marchand avant d'aller au march\u00e9.", next: "marchand_puis_marche", sc: { intuition: 2 }, wise: true }
+    ]
+  },
+
+  suivre_norris: {
+    ch: "Chapitre 3 \u2013 Le Couloir",
+    emoji: "\uD83D\uDD75\uFE0F",
+    text: "Tu suis l'homme dans le couloir blanc. Il tourne \u00e0 gauche, pousse une porte de service. Tu continues. La porte donne sur une arriere-cour, puis un parking.<br><br>Il s'arr\u00eate devant une camionnette bleue. <em>La camionnette.</em> Il parle au t\u00e9l\u00e9phone, dos \u00e0 toi. Tu entends :<br><br><em>&laquo;&nbsp;Lot 7 livr\u00e9 cette nuit. Cinq sujets, dont un roux. Qualit\u00e9 exceptionnelle. March\u00e9 ce soir, 22h, comme pr\u00e9vu.&nbsp;&raquo;</em><br><br>Il se retourne et te voit. Silence de plomb.<br><br><em>&laquo;&nbsp;Vous \u00eates perdue, mademoiselle ?&nbsp;&raquo;</em><br><br><span class='whisper'>Il sait que tu as entendu. La question est : que va-t-il faire ?</span>",
+    choices: [
+      { t: "[Bluff] Pr\u00e9tendre que tu cherches les toilettes &mdash; sourire, rebrousser chemin.", next: "bluff_couloir", sc: { intuition: 1, courage: 1 } },
+      { t: "[Direct] L'affronter : lui dire que tu sais qui il est et ce qu'il fait.", next: "affronter_norris_tot", sc: { courage: 2 }, risky: true },
+      { t: "Faire demi-tour en silence, sortir de la clinique vite.", next: "fuite_clinique", sc: { intuition: 1 } }
+    ]
+  },
+
+  carte_lara: {
+    ch: "Chapitre 3 \u2013 L'Alliance Discr\u00e8te",
+    emoji: "\uD83D\uDCF2",
+    text: "En partant, tu glisses discrètement ta carte dans la main de Lara avec un mot gribouill\u00e9 : <em>&laquo;&nbsp;J'ai besoin de vous. Appelez quand vous pouvez parler.&nbsp;&raquo;</em><br><br>Deux heures plus tard, un message d'un num\u00e9ro inconnu :<br><br><em>&laquo;&nbsp;C'est Lara. Norris = Dr. Sylvain Norris, directeur technique ZEN-AN, bureau \u00e0 la clinique. Votre chatte est dans ses fichiers sous &laquo;&nbsp;SUJET R7&nbsp;&raquo;. Ce soir 22h au march\u00e9, c'est une vente. Pas un \u00e9change. Si vous voulez la r\u00e9cup\u00e9rer avant, elle est gard\u00e9e au 12 rue des Acacias, sous-sol. Mais il y a un gardien.&nbsp;&raquo;</em>",
+    choices: [
+      { t: "Tenter de r\u00e9cup\u00e9rer Mimi au sous-sol rue des Acacias avant 22h.", next: "sous_sol_zenan", sc: { courage: 2 }, risky: true },
+      { t: "Attendre 22h et aller au march\u00e9 avec un plan b\u00e9ton.", next: "preparation_soir", sc: { intuition: 1 } },
+      { t: "Envoyer les infos \u00e0 l'inspecteur Marchand et coordonner une intervention.", next: "marchand_puis_marche", sc: { intuition: 1, courage: 1 }, wise: true }
+    ]
+  },
+
+  alliee_forum: {
+    ch: "Chapitre 3 \u2013 Les Deux Soldates",
+    emoji: "\uD83D\uDC6D",
+    text: "Vous vous retrouvez dans un caf\u00e9. <strong>Camille</strong> &mdash; c'est son vrai nom &mdash; a la quarantaine ardente, des yeux qui ont beaucoup cherch\u00e9 et quelques r\u00e9ponses. Elle \u00e9tale ses notes sur la table.<br><br><em>&laquo;&nbsp;ZEN-AN revend les chats \u00e0 des th\u00e9rapeutes, des cliniques priv\u00e9es, et &mdash; c'est le pire &mdash; \u00e0 des laboratoires \u00e0 l'\u00e9tranger. ORPHEE, c'est leur r\u00e9seau de collecte. Norris choisit les chats affectueux et calmes. Les roux, les persans, les ragondin's. Le march\u00e9 de ce soir, c'est une livraison vers l'est.&nbsp;&raquo;</em><br><br>Elle pose une cl\u00e9 sur la table :<br><br><em>&laquo;&nbsp;C'est le passe du sous-sol rue des Acacias. Un tecnicien sympathisant me l'a donn\u00e9 il y a trois mois. Je n'ai jamais os\u00e9 l'utiliser seule.&nbsp;&raquo;</em>",
+    choices: [
+      { t: "Utiliser la cl\u00e9 maintenant et infiltrer le sous-sol avant 22h.", next: "sous_sol_zenan", sc: { courage: 2, lien: 1 } },
+      { t: "Garder la cl\u00e9 et coordonner un plan pour le march\u00e9 ce soir.", next: "preparation_soir", sc: { intuition: 1, courage: 1 } },
+      { t: "Donner toutes ces informations \u00e0 la police avec Camille comme t\u00e9moin.", next: "marchand_puis_marche", sc: { intuition: 1 }, wise: true }
+    ]
+  },
+
+  refus_alliee: {
+    ch: "Chapitre 3 \u2013 La M\u00e9fiance",
+    emoji: "\uD83E\uDDD0",
+    text: "Tu d\u00e9clines poliment. ChatLibre75 r\u00e9pond : <em>&laquo;&nbsp;Je comprends. Soyez prudente.&nbsp;&raquo;</em><br><br>Tu travailles seule toute la journ\u00e9e. Tu vas \u00e0 la clinique, tu trouves Lara, tu apprends pour le march\u00e9. Tu te pr\u00e9pares.<br><br>\u00c0 21h50, tu arrives au march\u00e9 couvert.",
+    choices: [
+      { t: "Entrer dans le march\u00e9 couvert.", next: "marche_confrontation", sc: { courage: 1 } }
+    ]
+  },
+
+  preparation_soir: {
+    ch: "Chapitre 3 \u2013 Le Plan",
+    emoji: "\uD83D\uDDFA\uFE0F",
+    text: "Il te reste quelques heures. Tu les utilises bien.<br><br>Tu \u00e9tudies le plan du March\u00e9 couvert &mdash; deux entr\u00e9es, une sortie de service, une mezzanine. Tu pr\u00e9pares ton t\u00e9l\u00e9phone en mode dictaphone. Tu envoies un message \u00e0 l'inspecteur Marchand avec tout ce que tu sais, en ajoutant : <em>&laquo;&nbsp;22h, March\u00e9 couvert. Reste \u00e0 l'ext\u00e9rieur sauf si je t'appelle.&nbsp;&raquo;</em><br><br>Tu t'habilles en noir. Tu bois un dernier caf\u00e9. Tu regardes la photo de Mimi sur ton t\u00e9l\u00e9phone.<br><br><em>Tu viens la chercher.</em>",
+    choices: [
+      { t: "Entrer par l'entr\u00e9e principale du march\u00e9 comme demand\u00e9.", next: "marche_confrontation", sc: { courage: 1 } },
+      { t: "Entrer par la sortie de service pour observer d'abord.", next: "marche_infiltration", sc: { intuition: 1 } }
+    ]
+  },
+
+  marche_couvert_jour: {
+    ch: "Chapitre 3 \u2013 La Reconnaissance",
+    emoji: "\uD83C\uDFEA",
+    text: "Le March\u00e9 couvert de jour est un endroit ordinaire &mdash; \u00e9tals de l\u00e9gumes, odeurs de fromage, conversations banales. Mais tu as l'oeil d'une chasseuse maintenant.<br><br>Tu rep\u00e8res : la salle du fond ferm\u00e9e par un cadenas, une sortie de service peu visible, et une mezzanine avec vue plongeante sur toute la salle. Tu rep\u00e8res aussi un homme qui nettoie les sols et qui te regarde un peu trop longtemps.<br><br>En repartant, tu trouves un mot coll\u00e9 sous ta manche &mdash; tu ne sais pas quand il a \u00e9t\u00e9 mis l\u00e0 :<br><br><em>&laquo;&nbsp;Tu es observ\u00e9e. Sois prudente ce soir. &mdash; Un ami.&nbsp;&raquo;</em>",
+    choices: [
+      { t: "Chercher qui t'a laiss\u00e9 ce message &mdash; retourner dans le march\u00e9.", next: "ami_inconnu", sc: { intuition: 1 } },
+      { t: "Ignorer et pr\u00e9parer ton plan pour 22h.", next: "preparation_soir", sc: { courage: 1 } },
+      { t: "Aller \u00e0 la clinique trouver des informations compl\u00e9mentaires.", next: "clinique_veto", sc: { intuition: 1 } }
+    ]
+  },
+
+  ami_inconnu: {
+    ch: "Chapitre 3 \u2013 L'Inconnu Bienveillant",
+    emoji: "\uD83D\uDC64",
+    text: "Tu retournes dans le march\u00e9. L'homme au balai n'est plus l\u00e0. Tu demandes \u00e0 une commer\u00e7ante si elle le connait.<br><br><em>&laquo;&nbsp;Ah, Pascal ? Il travaille ici depuis des ann\u00e9es. Mais il n'est l\u00e0 que le matin.&nbsp;&raquo;</em><br><br>Tu attends. \u00c0 12h, un homme t'aborde dans la rue &mdash; la soixantaine, casquette, l'air pr\u00e9occup\u00e9.<br><br><em>&laquo;&nbsp;Je suis Pascal. J'ai vu la camionnette hier soir, j'ai vu ce qu'ils ont charg\u00e9. Ce n'est pas la premi\u00e8re fois. Norris loue la salle du fond une fois par mois. Il dit que c'est pour des conf\u00e9rences. Mais j'entends des chats.&nbsp;&raquo;</em><br><br>Il te glisse un vieux badge : <em>&laquo;&nbsp;Il ouvre la salle du fond. Je l'ai trouv\u00e9 un soir o\u00f9 ils \u00e9taient press\u00e9s.&nbsp;&raquo;</em>",
+    choices: [
+      { t: "Prendre le badge et planifier l'infiltration de la salle du fond ce soir.", next: "preparation_soir", sc: { courage: 1, indices: 1 } },
+      { t: "Demander \u00e0 Pascal d'\u00eatre pr\u00e9sent ce soir comme t\u00e9moin.", next: "preparation_soir", sc: { intuition: 1, indices: 1 } }
+    ]
+  },
+
+  // ══════════════════════════════════════
+  //  CHAPITRE 4 – LE MARCHE ET LES FINS
+  // ══════════════════════════════════════
+
+  sous_sol_zenan: {
+    ch: "Chapitre 4 \u2013 Le Sous-Sol",
+    emoji: "\uD83D\uDD26",
+    text: "Rue des Acacias, 18h. La rue est calme. La porte de service du sous-sol est l\u00e0, en retrait, comme Camille ou Lara te l'avaient d\u00e9crit.<br><br>La cl\u00e9 tourne. Tu descends dans un couloir \u00e9clair\u00e9 au n\u00e9on. Des cases, des box, du mat\u00e9riel m\u00e9dical. Et au fond &mdash; des cages. Dix. Quinze peut-\u00eatre.<br><br>Ton coeur explose quand tu entends :<br><br><em>Un ronronnement. Puis un mi\u00e9lement haut perch\u00e9.</em><br><br><strong>Mimi.</strong><br><br>Elle est dans la cage num\u00e9rot\u00e9e R7. Elle te voit. Elle se l\u00e8ve. Elle pousse son museau contre le grillage.<br><br>Tes mains tremblent en cherchant l'ouverture de la cage.",
+    choices: [
+      { t: "Prendre Mimi et fuir imm\u00e9diatement par o\u00f9 tu es entr\u00e9e.", next: "fuite_victoire", sc: { courage: 1, lien: 2 } },
+      { t: "Lib\u00e9rer tous les chats en m\u00eame temps avant de partir.", next: "liberation_tous", sc: { courage: 2, lien: 1 }, risky: true },
+      { t: "Filmer les cages comme preuves, prendre Mimi, et appeler Marchand.", next: "preuves_et_fuite", sc: { intuition: 2, lien: 1 }, wise: true }
+    ]
+  },
+
+  bluff_couloir: {
+    ch: "Chapitre 3 \u2013 Le Bluff R\u00e9ussi",
+    emoji: "\uD83D\uDE0C",
+    text: "Tu affiches un sourire confus de personne perdue :<br><br><em>&laquo;&nbsp;Oh, pardon ! Je cherchais les toilettes. Je suis une nouvelle cliente.&nbsp;&raquo;</em><br><br>Norris te d\u00e9visage une longue seconde. Puis son expression se ferme &mdash; neutre, polie, inaltenable.<br><br><em>&laquo;&nbsp;Les toilettes sont \u00e0 l'accueil, \u00e0 votre gauche.&nbsp;&raquo;</em><br><br>Tu pars. Lentement. Sans courir. Ton coeur bat \u00e0 200 \u00e0 l'heure mais tes jambes restent stables.<br><br>Dans le hall, la r\u00e9ceptionniste Lara te glisse un post-it sans te regarder : <strong>&laquo;&nbsp;Revenez \u00e0 20h, porte de service.&nbsp;&raquo;</strong>",
+    choices: [
+      { t: "Revenir \u00e0 20h comme convenu.", next: "attente_lara", sc: { intuition: 1, lien: 1 } }
+    ]
+  },
+
+  affronter_norris_tot: {
+    ch: "Confrontation Pr\u00e9matur\u00e9e",
+    emoji: "\uD83D\uDCA5",
+    isGO: true,
+    goMsg: "Fin : Trop t\u00f4t, trop direct",
+    goSub: "Sans preuves, sans alliés, l'affrontement n'a rien donné. Norris a appel\u00e9 la s\u00e9curit\u00e9. Et Mimi a \u00e9t\u00e9 transf\u00e9r\u00e9e avant 22h.",
+    prev: "suivre_norris",
+    text: "Tu l'affrontes. Il nie tout. Il appelle la s\u00e9curit\u00e9. Tu es expuls\u00e9e de la clinique.<br><br>Le soir, au march\u00e9, personne ne vient. Mimi a \u00e9t\u00e9 transf\u00e9r\u00e9e.<br><br><span class='whisper'>La preuve avant la confrontation. Toujours.</span>",
+    choices: []
+  },
+
+  fuite_clinique: {
+    ch: "Chapitre 3 \u2013 La Retraite Intelligente",
+    emoji: "\uD83C\uDFC3",
+    text: "Tu ressors sans un mot. Dehors, l'air frais te frappe. Tu as ce qu'il te faut &mdash; tu sais que Norris est l'homme, tu sais que la camionnette existe, tu sais que ce soir 22h est r\u00e9el.<br><br>Et tu as vu Lara. Son regard quand Norris est apparu : de la <em>peur</em>. Et quelque chose d'autre. De la culpabilit\u00e9, peut-\u00eatre.<br><br>Tu envoies un SMS au num\u00e9ro de la clinique en pr\u00e9cisant &laquo;&nbsp;Pour Lara uniquement&nbsp;&raquo; : <em>&laquo;&nbsp;20h, porte de service. Je serai l\u00e0.&nbsp;&raquo;</em>",
+    choices: [
+      { t: "Revenir \u00e0 la clinique \u00e0 20h comme convenu.", next: "attente_lara", sc: { intuition: 1, lien: 1 } },
+      { t: "Pr\u00e9parer directement le plan pour le march\u00e9.", next: "preparation_soir", sc: { courage: 1 } }
+    ]
+  },
+
+  marchand_puis_marche: {
+    ch: "Chapitre 4 \u2013 L'Alliance Officielle",
+    emoji: "\uD83D\uDC6E",
+    text: "Tu envoies tout \u00e0 Marchand &mdash; cl\u00e9 USB, messages, photos, t\u00e9moignages. Il rappelle en vingt minutes :<br><br><em>&laquo;&nbsp;C'est suffisant pour une intervention. Mais F\u00e9licia &mdash; il faut que tu entres quand m\u00eame. Pour les faire parler, pour que Mimi soit identifi\u00e9e l\u00e9galement. Je serai dehors avec deux hommes. Au moindre signal, on rentre.&nbsp;&raquo;</em><br><br>22h. Tu entres dans le March\u00e9 couvert. Marchand est dehors. Tu n'es plus seule.",
+    choices: [
+      { t: "Entrer et affronter Norris.", next: "marche_confrontation", sc: { courage: 1, intuition: 1 } }
+    ]
+  },
+
+  marche_infiltration: {
+    ch: "Chapitre 4 \u2013 L'Infiltration",
+    emoji: "\uD83D\uDC40",
+    text: "Tu entres par la sortie de service avec le badge de Pascal ou les infos de Lara. La salle du fond est \u00e9clair\u00e9e. Tu montes discr\u00e8tement \u00e0 la mezzanine.<br><br>En dessous : Norris. Trois hommes. Des cages align\u00e9es.<br><br>Et dans la cage du milieu &mdash; une boule de fourrure rousse qui scrute la salle avec des yeux dor\u00e9s.<br><br><strong>Mimi.</strong><br><br>Tu sors ton t\u00e9l\u00e9phone et tu filmes. Norris parle :<br><br><em>&laquo;&nbsp;Lot 7 livraison confirm\u00e9e. L'acheteur arrive dans vingt minutes.&nbsp;&raquo;</em><br><br><span class='whisper'>Vingt minutes. Que fais-tu ?</span>",
+    choices: [
+      { t: "Descendre maintenant et interrompre la transaction.", next: "marche_confrontation", sc: { courage: 2 } },
+      { t: "Appeler Marchand imm\u00e9diatement avec la vid\u00e9o.", next: "fin_bonne_equipe", sc: { intuition: 2 }, wise: true }
+    ]
+  },
+
+  marche_confrontation: {
+    ch: "Chapitre 4 \u2013 La Confrontation",
+    emoji: "\uD83D\uDCE3",
+    text: "22h. La salle du fond du March\u00e9 couvert.<br><br>Norris est l\u00e0. Il se retourne. Son visage change &mdash; pas de surprise. Il t'attendait peut-\u00eatre.<br><br><em>&laquo;&nbsp;F\u00e9licia. Vous \u00eates plus persi\u00e9v\u00e9rante que pr\u00e9vu.&nbsp;&raquo;</em><br><br>Tu r\u00e9ponds :<br><br><em>&laquo;&nbsp;O\u00f9 est Mimi ?&nbsp;&raquo;</em><br><br>Il montre une cage dans le coin. Mimi est l\u00e0, les yeux grands ouverts, tr\u00e8s immobile &mdash; la mani\u00e8re dont elle se comporte quand elle a peur et qu'elle fait confiance \u00e0 la situation de se r\u00e9soudre.<br><br>Norris s\u00e9lectionne ses mots soigneusement :<br><br><em>&laquo;&nbsp;Je peux vous la rendre. Mais il y a un prix.&nbsp;&raquo;</em>",
+    choices: [
+      { t: "Demander quel est ce prix.", next: "negociation_norris", sc: { intuition: 1 } },
+      { t: "Prendre la cage et partir sans n\u00e9gocier.", next: "grab_and_run", sc: { courage: 2 }, risky: true },
+      { t: "Activer le dictaphone et le laisser parler.", next: "fin_bonne_preuves", sc: { intuition: 2 }, wise: true }
+    ]
+  },
+
+  negociation_norris: {
+    ch: "Chapitre 4 \u2013 Le Prix",
+    emoji: "\uD83E\uDD1D",
+    text: "<em>&laquo;&nbsp;Votre silence. Vous ne savez rien, vous n'avez rien vu. Votre chatte rentre chez elle et tout le monde est content.&nbsp;&raquo;</em><br><br>Tu le regardes. Il est calme. Presque convaincu que tu vas accepter.<br><br>Tu penses aux autres cages. Aux autres chats. \u00c0 Camille et son Tigre perdu. Aux disparitions du 9\u00e8me.<br><br><span class='whisper'>Mimi est l\u00e0. Elle est \u00e0 portee de main. Et tout ce qu'il te demande c'est de fermer les yeux.</span>",
+    choices: [
+      { t: "Accepter l'\u00e9change &mdash; tu reprends Mimi et tu pars.", next: "fin_mimi_seulement", sc: { lien: 2 } },
+      { t: "Refuser &mdash; activer le dictaphone et appeler Marchand.", next: "fin_bonne_preuves", sc: { courage: 2, intuition: 1 }, wise: true },
+      { t: "[Bluff] Dire que tu as d\u00e9j\u00e0 tout envoy\u00e9 \u00e0 la presse.", next: "fin_bluff_gagnant", sc: { courage: 2 } }
+    ]
+  },
+
+  grab_and_run: {
+    ch: "Fin \u2013 La Course D\u00e9sesp\u00e9r\u00e9e",
+    emoji: "\uD83D\uDCA8",
+    isGO: true,
+    goMsg: "Fin : L'Instinct Maternel",
+    goSub: "Tu as eu Mimi. Norris a eu le temps de tout faire dispara\u00eetre. Les autres chats ne sont jamais rentr\u00e9s chez eux.",
+    prev: "marche_confrontation",
+    text: "Tu attrapes la cage et tu cours. Norris crie. Ses hommes te bloquent. Tu passes quand m\u00eame &mdash; Mimi dans les bras, le coeur \u00e0 fond.<br><br>Tu sors. Tu as Mimi. Mais Norris a eu le temps de faire partir les autres. Marchand arrive trop tard.<br><br><em>Mimi ronronne contre ta poitrine. C'est quelque chose. Ce n'est pas tout.</em>",
+    choices: []
+  },
+
+  // ══════════════════════════════════════
+  //  FINS OFFICIELLES
+  // ══════════════════════════════════════
+
+  fuite_victoire: {
+    ch: "\uD83C\uDF1F Fin \u2013 Mimi est libre",
+    emoji: "\uD83D\uDC08",
+    isEnding: true,
+    endType: "good",
+    endTitle: "&#127775; Mimi est Libre",
+    endSub: "La force d'un lien, plus forte que tout le reste",
+    text: "Tu l'attrapes. Elle s'agrippe \u00e0 ta veste, les griffes dans le tissu, et pousse un long miaulement qui n'est pas de la peur mais de la <em>reconnaissance</em>.<br><br>Vous sortez du sous-sol en courant. Dehors, la nuit est fra\u00eeche. Tu t'arr\u00eates au coin de la rue, Mimi contre ta poitrine, son ronronnement qui reprend &mdash; lent d'abord, puis m\u00e9canique, fort, <em>vivant</em>.<br><br>Tu appelles Marchand. Il viendra s'occuper du reste. Les preuves viendront plus tard, les proc\u00e8s aussi peut-\u00eatre.<br><br>Pour l'instant, tu tiens ta chatte. Et elle tient ton manteau avec ses quatre pattes comme si elle n'avait pas l'intention de le l\u00e2cher de sit\u00f4t.<br><br><strong>Tu rentres chez toi. Ensemble.</strong>"
+  },
+
+  liberation_tous: {
+    ch: "\uD83C\uDF1F Fin \u2013 La Grande \u00c9vasion",
+    emoji: "\uD83D\uDC08\u200D\u2B1B",
+    isEnding: true,
+    endType: "perfect",
+    endTitle: "&#127881; La Grande &#201;vasion",
+    endSub: "Pour Mimi. Pour Tigre. Pour tous les autres.",
+    text: "Tu ouvres cage apr\u00e8s cage. Quinze chats. Vingt. Ils s'y \u00e9coulent comme une mar\u00e9e rousse, blanche, tigrée, dans le couloir, vers l'escalier, vers la libert\u00e9.<br><br>Mimi est la derni\u00e8re &mdash; elle t'attend, assise, comme si elle savait que tu reviendrais pour elle.<br><br>Vous sortez ensemble au milieu d'une mare\u00e9 de fourrure. Un voisin ouvre sa fen\u00eatre. Un autre sort sur le pas de sa porte. Le chaos est magnifique.<br><br>Quelqu'un filme. Les images font le tour des r\u00e9seaux en quelques heures. Marchand arrive, puis les journalistes, puis les avocats.<br><br>ZEN-AN ferme six semaines plus tard. Norris est mis en examen.<br><br><strong>Mimi ronronne sur tes genoux pendant toute la proc\u00e9dure. C'est une bonne musique de fond pour une victoire.</strong>"
+  },
+
+  preuves_et_fuite: {
+    ch: "\uD83C\uDF1F Fin \u2013 La Preuve par l'Image",
+    emoji: "\uD83D\uDCF1",
+    isEnding: true,
+    endType: "perfect",
+    endTitle: "&#9878;&#65039; La Preuve par l'Image",
+    endSub: "Mimi et justice. Les deux.",
+    text: "Tu filmes m\u00e9thodiquement &mdash; les cages, les num\u00e9ros, le logo ZEN-AN sur les murs, les dossiers ouverts sur le bureau. Deux minutes qui valent des mois de proc\u00e9dure.<br><br>Puis tu prends Mimi.<br><br>Elle te regarde avec ses yeux dor\u00e9s pendant que tu envoies la vid\u00e9o \u00e0 Marchand, \u00e0 Camille, et \u00e0 deux journalistes dont tu as trouv\u00e9 les contacts dans l'apr\u00e8s-midi.<br><br>Vous sortez.<br><br>L'affaire est r\u00e9v\u00e9l\u00e9e dans la semaine. Treize chats rentrent chez eux. ZEN-AN est dissous. Le Dr. Norris r\u00e9pond de ses actes.<br><br><strong>Mimi se r\u00e9installe \u00e0 sa place habituelle sur le bord du lit. L\u00e0 o\u00f9 elle a toujours \u00e9t\u00e9.</strong>"
+  },
+
+  fin_bonne_preuves: {
+    ch: "\uD83C\uDF1F Fin \u2013 La Voix de la V\u00e9rit\u00e9",
+    emoji: "\uD83C\uDFA4",
+    isEnding: true,
+    endType: "perfect",
+    endTitle: "&#9878;&#65039; La Voix de la V&eacute;rit&eacute;",
+    endSub: "Chaque mot enregistr\u00e9. Chaque preuve en ordre.",
+    text: "Ton t\u00e9l\u00e9phone enregistre tout. Norris parle &mdash; il n'a aucune raison de se m\u00e9fier d'une femme seule.<br><br>Il parle du r\u00e9seau, des acheteurs, du lab \u00e0 l'\u00e9tranger. Il parle de Mimi comme d'<em>&laquo;&nbsp;un specimen de qualit\u00e9&nbsp;&raquo;</em>.<br><br>Et puis tu appelles Marchand.<br><br>La salle se remplit en moins de quatre minutes. Norris voit les badges, voit les agents, et comprend.<br><br>Tu prends la cage de Mimi. Mimi te regarde. Elle reconnat ta voix, tes mains, ton odeur. Elle pose sa t\u00eate contre le grillage de la cage et ferme les yeux.<br><br><strong>Tout \u00e7a, c'\u00e9tait pour elle. Et \u00e7a valait chaque seconde.</strong>"
+  },
+
+  fin_bonne_equipe: {
+    ch: "\uD83C\uDF1F Fin \u2013 L'Equipe",
+    emoji: "\uD83D\uDC6D",
+    isEnding: true,
+    endType: "good",
+    endTitle: "&#128101; La Force de l'&Eacute;quipe",
+    endSub: "Seule on va plus vite. Ensemble on va plus loin.",
+    text: "Marchand entre avec deux agents. Norris tente de nier. Mais la vid\u00e9o, les fichiers de Lara, le t\u00e9moignage de Camille &mdash; tout est l\u00e0.<br><br>Tu trouves Mimi dans une cage au fond de la salle. Elle te regarde entrer et commence imm\u00e9diatement \u00e0 ronronner &mdash; avant m\u00eame que tu aies ouvert la cage. Comme si elle t'attendait.<br><br>Dehors, Camille pleure un peu. <em>&laquo;&nbsp;Tigre est peut-\u00eatre dans les fichiers.&nbsp;&raquo;</em> Il l'est. Dans deux jours, Tigre rentrera chez elle aussi.<br><br><strong>Tu rentres avec Mimi. Et avec quelques nouveaux amis que tu n'avais pas ce matin.</strong>"
+  },
+
+  fin_mimi_seulement: {
+    ch: "\uD83C\uDF1F Fin \u2013 Le Choix de l'Amour",
+    emoji: "\uD83D\uDC9D",
+    isEnding: true,
+    endType: "good",
+    endTitle: "&#128157; Le Choix de l'Amour",
+    endSub: "Tu as choisi Mimi. Juste Mimi. C'est d\u00e9j\u00e0 beau.",
+    text: "Tu prends Mimi. Tu sors. Tu ne dis rien.<br><br>Norris pense avoir gagn\u00e9. Il a tort &mdash; mais ce n'est pas ce soir que tu le lui apprendras.<br><br>Tu rentres chez toi. Mimi s'installe imm\u00e9diatement dans sa couverture aux poissons, se l\u00e8che les pattes avec la s\u00e9r\u00e9nit\u00e9 d'une chatte qui a v\u00e9cu une aventure et qui pense qu'elle a tr\u00e8s bien g\u00e9r\u00e9.<br><br>Quelques semaines plus tard, tu envoies un dossier anonyme \u00e0 un journaliste et \u00e0 Marchand. Norris tombera. Juste pas ce soir.<br><br><strong>Certaines victoires sont imm\u00e9diates. D'autres mijotent. Les deux valent quelque chose.</strong>"
+  },
+
+  fin_bluff_gagnant: {
+    ch: "\uD83C\uDF1F Fin \u2013 Le Grand Bluff",
+    emoji: "\uD83C\uDFAD",
+    isEnding: true,
+    endType: "perfect",
+    endTitle: "&#127183; Le Grand Bluff",
+    endSub: "Parfois, une seule phrase change tout.",
+    text: "Tu le regardes dans les yeux :<br><br><em>&laquo;&nbsp;J'ai d\u00e9j\u00e0 tout envoy\u00e9. \u00c0 un journaliste du Monde, \u00e0 un avocat sp\u00e9cialis\u00e9 en droit animal, et \u00e0 la police. Vous avez peut-\u00eatre trente minutes avant que \u00e7a devienne incontr\u00f4lable. O\u00f9 voulez-vous \u00eatre quand \u00e7a arrive ?&nbsp;&raquo;</em><br><br>C'est partiellement vrai. Tu avais envoy\u00e9 les infos \u00e0 Marchand.<br><br>Norris d\u00e9visage. Il calcule. Et dans ce calcul, tu le vois h\u00e9siter.<br><br>Il pousse la cage de Mimi vers toi avec le pied.<br><br><em>&laquo;&nbsp;Prenez votre chat et partez.&nbsp;&raquo;</em><br><br>Tu prends Mimi. Tu sors. Au coin de la rue, tu rappelles Marchand et cette fois tu lui donnes l'adresse de la salle du fond. Il arrive \u00e0 22h42.<br><br><strong>Mimi est rentr\u00e9e. Norris aussi. Juste pas chez lui.</strong>"
+  }
+};
+
+// ─────────────────────────────────────────────────────────
+//  ENGINE
+// ─────────────────────────────────────────────────────────
+function updateStats() {
+  document.getElementById("s-courage").textContent = state.stats.courage;
+  document.getElementById("s-intuition").textContent = state.stats.intuition;
+  document.getElementById("s-lien").textContent = state.stats.lien;
+  document.getElementById("s-indices").textContent = state.stats.indices;
+}
+
+function updateProgress() {
+  var total = Object.keys(S).length;
+  var pct = Math.min(100, Math.round((state.history.length / (total * 0.65)) * 100));
+  document.getElementById("progress-bar").style.width = pct + "%";
+}
+
+function flashOverlay() {
+  var o = document.getElementById("overlay");
+  o.classList.add("flash");
+  setTimeout(function() { o.classList.remove("flash"); }, 380);
+}
+
+function goTo(sceneId, sc) {
+  if (sc) {
+    var keys = Object.keys(sc);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var v = sc[k];
+      if (k in state.stats) {
+        if (k === "indices") state.stats.indices += v;
+        else state.stats[k] = Math.min(10, state.stats[k] + v);
+      }
+    }
+  }
+  flashOverlay();
+  setTimeout(function() {
+    state.prev = state.scene;
+    state.scene = sceneId;
+    if (state.history.indexOf(sceneId) === -1) state.history.push(sceneId);
+    render(sceneId);
+    updateStats();
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, 280);
+}
+
+function render(id) {
+  var sc = S[id];
+  if (!sc) return;
+
+  document.getElementById("chapter-name").textContent = sc.ch || "";
+
+  var em = document.getElementById("scene-illustration");
+  em.textContent = sc.emoji || "\uD83D\uDD0D";
+  em.style.animation = "none";
+  void em.offsetWidth;
+  em.style.animation = "";
+
+  var txt = document.getElementById("story-text");
+  txt.classList.remove("fade-in");
+  void txt.offsetWidth;
+  txt.classList.add("fade-in");
+  txt.innerHTML = sc.text || "";
+
+  var ch = document.getElementById("choices");
+  ch.innerHTML = "";
+
+  // Game Over
+  if (sc.isGO) {
+    var banner = document.createElement("div");
+    banner.className = "go-banner fade-in";
+    banner.innerHTML = "<h2>\uD83D\uDCA5 " + sc.goMsg + "</h2><p>" + sc.goSub + "</p>";
+    ch.appendChild(banner);
+
+    var back = document.createElement("button");
+    back.className = "btn-go-back fade-in";
+    back.textContent = "\u21A9 Revenir en arri\u00e8re et choisir autrement";
+    var prev = sc.prev || state.prev;
+    back.onclick = function() { goTo(prev); };
+    ch.appendChild(back);
+
+    var restart = document.createElement("button");
+    restart.id = "btn-restart";
+    restart.textContent = "\uD83D\uDD04 Recommencer depuis le d\u00e9but";
+    restart.onclick = resetGame;
+    ch.appendChild(restart);
+    return;
+  }
+
+  // Ending
+  if (sc.isEnding) {
+    var typeMap = { good: "end-good", bad: "end-bad", perfect: "end-perfect" };
+    var cls = typeMap[sc.endType] || "end-good";
+    var eb = document.createElement("div");
+    eb.className = "end-banner " + cls + " fade-in";
+    eb.innerHTML = "<h2>" + sc.endTitle + "</h2><p class='end-sub'>" + sc.endSub + "</p>";
+    ch.appendChild(eb);
+
+    var restart2 = document.createElement("button");
+    restart2.id = "btn-restart";
+    restart2.textContent = "\uD83C\uDFAE Recommencer l\u2019aventure";
+    restart2.onclick = resetGame;
+    ch.appendChild(restart2);
+    launchParticles();
+    return;
+  }
+
+  // Choices
+  var choices = sc.choices || [];
+  for (var j = 0; j < choices.length; j++) {
+    (function(c, idx) {
+      var btn = document.createElement("button");
+      btn.className = "choice-btn" + (c.risky ? " risky" : "") + (c.wise ? " wise" : "");
+      btn.style.animationDelay = (0.1 + idx * 0.12) + "s";
+      btn.innerHTML = "<span><span class='choice-num'>" + (idx + 1) + "</span>" + c.t + "</span>";
+      btn.onclick = function() { goTo(c.next, c.sc); };
+      ch.appendChild(btn);
+    })(choices[j], j);
+  }
+}
+
+function resetGame() {
+  stopParticles();
+  state.scene = "intro";
+  state.prev = "intro";
+  state.stats = { courage: 3, intuition: 3, lien: 3, indices: 0 };
+  state.history = [];
+  document.getElementById("progress-bar").style.width = "0%";
+  goTo("intro");
+}
+
+// ─────────────────────────────────────────────────────────
+//  PARTICLES
+// ─────────────────────────────────────────────────────────
+var pCanvas = document.getElementById("particle-canvas");
+var pCtx = pCanvas.getContext("2d");
+
+function resizeParticleCanvas() {
+  pCanvas.width = window.innerWidth;
+  pCanvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeParticleCanvas);
+resizeParticleCanvas();
+
+function mkParticle(burst) {
+  var colors = ["#9b59b6","#d4a017","#e67e22","#f0c040","#c8a9e0","#ffffff"];
+  return {
+    x: burst ? Math.random() * pCanvas.width : Math.random() * pCanvas.width,
+    y: burst ? (pCanvas.height * 0.3 + Math.random() * pCanvas.height * 0.4) : -8,
+    r: burst ? (Math.random() * 5 + 2) : (Math.random() * 2 + 1),
+    vx: burst ? (Math.random() * 6 - 3) : (Math.random() * 0.6 - 0.3),
+    vy: burst ? (Math.random() * -4 - 1) : (Math.random() * 1.5 + 0.5),
+    color: colors[Math.floor(Math.random() * colors.length)],
+    alpha: burst ? 1 : (Math.random() * 0.5 + 0.2),
+    decay: burst ? 0.018 : 0.003
+  };
+}
+
+// Ambient starfield
+function initStars() {
+  for (var i = 0; i < 40; i++) state.particles.push(mkParticle(false));
+  state.particleRunning = true;
+  animateParticles();
+}
+
+function animateParticles() {
+  pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+  for (var i = 0; i < state.particles.length; i++) {
+    var p = state.particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.alpha -= p.decay;
+    pCtx.save();
+    pCtx.globalAlpha = Math.max(0, p.alpha);
+    pCtx.fillStyle = p.color;
+    pCtx.beginPath();
+    pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    pCtx.fill();
+    pCtx.restore();
+  }
+  state.particles = state.particles.filter(function(p) { return p.alpha > 0 && p.y < pCanvas.height + 20; });
+  // refill ambient
+  if (state.particles.length < 35) state.particles.push(mkParticle(false));
+  if (state.particleRunning) requestAnimationFrame(animateParticles);
+}
+
+function launchParticles() {
+  for (var i = 0; i < 120; i++) {
+    (function(d) { setTimeout(function() { state.particles.push(mkParticle(true)); }, d); })(i * 18);
+  }
+}
+
+function stopParticles() {
+  state.particles = [];
+  pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+}
+
+// ─────────────────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────────────────
+initStars();
+goTo("intro");
+</script>
+</body>
+</html>
